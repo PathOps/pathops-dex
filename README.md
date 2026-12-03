@@ -126,7 +126,13 @@ Flow:
    details to equal the plan's in canonical JSON (RFC 8785 restricted to
    ASCII strings and safe integers); any added, dropped, reordered or changed
    detail, PKCE challenge, redirect URI, client or subject fails. Dex answers
-   a `request_uri` valid 90 s and usable once.
+   a `request_uri` valid 90 s and usable once. Capacity bounds: 1 to 256
+   distinct details per plan (an Application's create-app plan names every
+   object its provisioning creates: 69 with PathOps Decision 0072), canonical
+   details of at most 64 KiB, a signed plan of at most 96 KiB and a pushed
+   request body of at most 256 KiB. The Operation Authorization Token below
+   carries the details too: a deployment that passes it in an HTTP header
+   must allow a header of its size (the PathOps Cell edge allows 32 KB).
 3. `/auth?client_id=…&request_uri=…` runs the normal login. The authenticated
    user must be the plan's subject. The consent screen (`delegation.html`)
    always shows, whatever `skipApprovalScreen` or stored consents say, and

@@ -1527,15 +1527,15 @@ index 0000000..d189347
 +		}
 +		return []byte("[" + strings.Join(els, ",") + "]")
 +	}
-+	// A capacity bound only: 1, more than the former 32 (33, an Application's
-+	// BUILD and Preflight plan of 49) and up to 64 are valid; 65 is refused.
-+	for _, n := range []int{1, 32, 33, 49, maxDetails} {
++	// A capacity bound only: 1, past the former bounds 32 and 64 (33, 65, an
++	// Application's create-app plan of 69) and up to 256 are valid; 257 is not.
++	for _, n := range []int{1, 32, 33, 49, 64, 65, 69, 128, maxDetails} {
 +		require.NoError(t, d.checkDetails(details(n), aud), n)
 +	}
 +	require.Error(t, d.checkDetails(details(maxDetails+1), aud))
-+	require.Error(t, d.checkDetails(details(100), aud))
++	require.Error(t, d.checkDetails(details(300), aud))
 +	require.Error(t, d.checkDetails([]byte("[]"), aud))
-+	require.Equal(t, 64, maxDetails)
++	require.Equal(t, 256, maxDetails)
 +}
 diff --git a/server/delegation/flow.go b/server/delegation/flow.go
 new file mode 100644
@@ -2056,9 +2056,9 @@ index 0000000..4458845
 +}
 +
 +// maxDetails bounds one plan's details: an Application's create-app plan
-+// names every object its provisioning creates (PathOps Decision 0064's
-+// BUILD and Preflight capabilities use about 50).
-+const maxDetails = 64
++// names every object its provisioning creates (69 with PathOps Decision
++// 0072's Preflight Validation), with room for the capabilities to come.
++const maxDetails = 256
 +
 +// elements splits a canonical JSON array into its canonical elements.
 +func elements(canonical []byte) ([]json.RawMessage, error) {
